@@ -72,7 +72,8 @@ def inspect_html(raw_html: str) -> Dict[str, Any]:
         for f in parser.forms
     ]
     intake_forms = [f for f in classified if f["kind"] == "intake_or_contact"]
-    has_ar_ur_text = bool(ARABIC_URDU_RE.search(raw_html or ""))
+    ar_chars = re.findall(r"[\u0600-\u06FF]", raw_html or "")
+    has_ar_ur_text = len(ar_chars) >= 20 or parser.html_lang.lower().startswith(("ar", "ur", "fa"))
     has_whatsapp = bool(re.search(r"wa\.me/|api\.whatsapp\.com|whatsapp\.com/", raw_html or "", re.I))
     copyright_ranges = sorted(set(COPYRIGHT_RE.findall(raw_html or "")))
     raw_emails = sorted(set(re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", raw_html or "")))
@@ -85,7 +86,7 @@ def inspect_html(raw_html: str) -> Dict[str, Any]:
         if i["id"] and i["id"] not in parser.labels_for
     ]
     findings: List[str] = []
-    if has_ar_ur_text and parser.html_dir != "rtl":
+    if (parser.html_lang.lower().startswith(("ar", "ur", "fa")) or len(ar_chars) >= 120) and parser.html_dir != "rtl":
         findings.append("arabic_or_urdu_text_without_dir_rtl")
     if not parser.html_lang:
         findings.append("missing_html_lang_attribute")

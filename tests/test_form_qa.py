@@ -26,7 +26,7 @@ class TestFormQA(unittest.TestCase):
         self.assertIn("missing_html_lang_attribute", r["findings"])
 
     def test_detects_arabic_without_rtl_and_whatsapp_duplication_risk(self) -> None:
-        html = '<html lang="en"><body>مرحبا بكم <a href="https://wa.me/97312345">WA</a><form><input name="name"></form></body></html>'
+        html = '<html lang="ar"><body>' + ('مرحبا بكم في خدماتنا الرقمية الحديثة ' * 5) + '<a href="https://wa.me/97312345">WA</a><form><input name="name"></form></body></html>'
         r = inspect_html(html)
         self.assertTrue(r["has_arabic_or_urdu"])
         self.assertIn("arabic_or_urdu_text_without_dir_rtl", r["findings"])
@@ -40,3 +40,10 @@ class TestFormQA(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBilingualSwitcherGuard(unittest.TestCase):
+    def test_single_arabic_switcher_link_not_flagged(self) -> None:
+        html = '<html lang="en" dir="ltr"><body><a href="/ar">العربية</a><p>English page content.</p></body></html>'
+        r = inspect_html(html)
+        self.assertNotIn("arabic_or_urdu_text_without_dir_rtl", r["findings"])
