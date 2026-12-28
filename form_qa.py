@@ -72,10 +72,11 @@ def inspect_html(raw_html: str) -> Dict[str, Any]:
         for f in parser.forms
     ]
     intake_forms = [f for f in classified if f["kind"] == "intake_or_contact"]
-    ar_chars = re.findall(r"[\u0600-\u06FF]", raw_html or "")
+    visible_html = re.sub(r"<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>|<!--.*?-->", " ", raw_html or "", flags=re.S | re.I)
+    ar_chars = re.findall(r"[\u0600-\u06FF]", visible_html)
     has_ar_ur_text = len(ar_chars) >= 20 or parser.html_lang.lower().startswith(("ar", "ur", "fa"))
     has_whatsapp = bool(re.search(r"wa\.me/|api\.whatsapp\.com|whatsapp\.com/", raw_html or "", re.I))
-    copyright_ranges = sorted(set(COPYRIGHT_RE.findall(raw_html or "")))
+    copyright_ranges = sorted(set(COPYRIGHT_RE.findall(visible_html)))
     raw_emails = sorted(set(re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", raw_html or "")))
     clean_emails = [
         e for e in raw_emails

@@ -38,6 +38,13 @@ class TestFormQA(unittest.TestCase):
         self.assertEqual(r["clean_emails"], ["info@acme.com"])
 
 
+
+    def test_ignores_script_copyright_comment(self):
+        html = '<html lang="en"><body><script>var x={copyright:"© 2021 Denis Pushkarev (zloirock.ru)"};</script><footer>Copyright © 2026 Example Ltd</footer></body></html>'
+        res = inspect_html(html)
+        self.assertEqual(res["copyright_ranges"], ["2026"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
